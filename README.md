@@ -1,58 +1,133 @@
-# Notes API
+# SnapOne
 
-La API de notas con su front end. La autenticación y la autorización ya están implementadas: este proyecto es el punto de partida del capítulo sobre seguridad del back end y despliegue.
+Libreta web inspirada en OneNote, más corta de usar. Escribes un borrador rápido y, al guardar, la app conserva ese texto y guarda otra versión corregida.
 
-## Requisitos
+Cada persona tiene sus propios cuadernos. La pantalla tiene tres columnas: los cuadernos, las notas de ese cuaderno y la nota abierta.
 
-- Node.js 20 o superior
-- MongoDB corriendo en tu máquina
+## Qué puedes hacer
+
+- Crear una cuenta e iniciar sesión. Cada cuaderno y cada nota pertenecen a quien entró.
+- Crear, renombrar y borrar cuadernos. Si todavía no tienes ninguno, aparece uno llamado **Notas** y las notas que ya existían quedan ahí. Un cuaderno solo se borra si está vacío, y siempre tiene que quedar al menos uno.
+- Crear, abrir, editar y eliminar notas. En el centro se ven las del cuaderno abierto, la última que tocaste arriba.
+- Escribir en **Original**. Esa es la única vista que se edita.
+- Ver **Corregida** después de guardar. Ahí el texto tiene la ortografía revisada y la primera letra en mayúscula. Una línea que empieza por `- ` se muestra como una lista.
+- El título de la lista sale solo de la primera línea. No hay un campo de título aparte.
+
+Una nota vacía no se envía al corrector. Si el corrector no responde, la nota se guarda igual y la pantalla avisa: «Se guardó, pero no se pudo corregir la ortografía.»
+
+El texto del borrador sale del servidor hacia [LanguageTool](https://languagetool.org/) solo para revisar la ortografía en español. No hace falta una clave.
+
+## Cómo está hecha
+
+| Parte | Tecnología |
+| --- | --- |
+| Pantalla | React y Vite |
+| API | Express y TypeScript |
+| Datos | MongoDB con Mongoose |
+| Sesión | JWT y contraseñas con bcrypt |
+| Corrección | LanguageTool y reglas propias en el servidor |
+
+Todas las respuestas de la API tienen esta forma:
+
+```json
+{ "success": true, "data": {}, "error": null }
+```
 
 ## Puesta en marcha
 
-1. Haz un fork de este repositorio y clónalo.
+Hace falta Node.js 20 o superior y un MongoDB. Puede ser uno local o un cluster de Atlas. En Atlas, el nombre de la base es el tramo final de `MONGO_URI` (por ejemplo `/notes-app`). Las colecciones se crean solas al guardar la primera cuenta o la primera nota.
 
-2. Instala las dependencias de las dos partes con un solo comando, desde la raíz:
+Desde la raíz del proyecto:
 
-   ```bash
-   npm run install:all
-   ```
+```bash
+npm run install:all
+cp server/.env.example server/.env
+```
 
-3. Copia el archivo de ejemplo con las variables de entorno del servidor:
+En Windows, copia el archivo así:
 
-   ```bash
-   cp server/.env.example server/.env
-   ```
+```powershell
+copy server\.env.example server\.env
+```
 
-4. Abre `server/.env` y reemplaza `JWT_SECRET` por un valor propio. Genéralo así y pega el resultado en el archivo:
+Abre `server/.env` y pon tu `MONGO_URI` y un `JWT_SECRET` propio:
 
-   ```bash
-   node -e "console.log(require('crypto').randomBytes(32).toString('hex'));"
-   ```
+```bash
+node -e "console.log(require('crypto').randomBytes(32).toString('hex'));"
+```
 
-5. Arranca el back end en una terminal:
+| Variable | Para qué sirve |
+| --- | --- |
+| `MONGO_URI` | Dirección de MongoDB, incluido el nombre de la base |
+| `PORT` | Puerto de la API. Por defecto `3000` |
+| `JWT_SECRET` | Clave con la que se firman los tokens |
+| `CLIENT_ORIGIN` | Dirección del front. Tiene que coincidir con la que abre Vite |
+| `LANGUAGETOOL_URL` | Dirección del corrector. La de ejemplo ya sirve |
 
-   ```bash
-   npm run dev:server
-   ```
+Arranca la API:
 
-   Tienes que ver estas dos líneas:
+```bash
+npm run dev:server
+```
 
-   ```
-   Conectado a MongoDB
-   Servidor ejecutándose en el puerto 3000
-   ```
+Tienes que ver:
 
-6. Arranca el front end en otra terminal:
+```text
+Conectado a MongoDB
+Servidor ejecutándose en el puerto 3000
+```
 
-   ```bash
-   npm run dev:client
-   ```
+En otra terminal, arranca la pantalla:
 
-   Se abre en `http://localhost:5173`. Si Vite toma otro puerto, ajusta `CLIENT_ORIGIN` en `server/.env` para que coincida; si no, el navegador va a bloquear las peticiones.
+```bash
+npm run dev:client
+```
+
+Se abre en `http://localhost:5173`. Si Vite usa otro puerto, cambia `CLIENT_ORIGIN` en `server/.env` y reinicia la API. Nodemon no vigila ese archivo: en la terminal del servidor escribe `rs` y pulsa Enter.
+
+El cliente llama a `http://localhost:3000`. Si la API está en otra dirección, créalo en `client/.env`:
+
+```text
+VITE_API_URL=http://localhost:3000
+```
+
+## API
+
+Todas las rutas de cuadernos y notas piden el token en la cabecera `Authorization: Bearer <token>`.
+
+| Método | Ruta | Descripción |
+| --- | --- | --- |
+| `POST` | `/auth/register` | Crea una cuenta. El cuerpo lleva `email`, `password` y `name` |
+| `POST` | `/auth/login` | Devuelve un token y los datos de la cuenta |
+| `GET` | `/auth/me` | Devuelve la cuenta del token |
+| `GET` | `/health` | Responde que la API está en marcha |
+| `GET` | `/notebooks` | Lista tus cuadernos. Si no hay ninguno, crea **Notas** |
+| `POST` | `/notebooks` | Crea un cuaderno. El cuerpo lleva `name` |
+| `PATCH` | `/notebooks/:id` | Cambia el nombre |
+| `DELETE` | `/notebooks/:id` | Lo borra si está vacío y no es el último |
+| `GET` | `/notes` | Lista tus notas, de la más reciente a la más antigua. Con `?notebook=` solo las de ese cuaderno |
+| `POST` | `/notes` | Crea una nota. El cuerpo lleva `body` y, si quieres, `notebook`. El título lo calcula el servidor |
+| `PATCH` | `/notes/:id` | Guarda el borrador y vuelve a armar la versión corregida |
+| `DELETE` | `/notes/:id` | Borra una nota tuya. Una ajena responde 403 |
+
+Al crear o editar, la nota guarda:
+
+- `body`: el borrador, tal como lo escribiste
+- `correctedBody`: el texto corregido
+- `correctionFailed`: `true` si LanguageTool no respondió
+- `title`: la primera línea con texto, sin el guion de una lista
+
+## Estructura
+
+```text
+client/    React. Páginas de sesión y la libreta de tres columnas
+server/    Express. Rutas, modelos y la corrección en server/src/services
+tests/     Pruebas de las lecciones del curso
+```
 
 ## Pruebas de las lecciones
 
-Cada lección trae su propia prueba. Ejecútalas desde la raíz, con el servidor en ejecución y desde una terminal libre:
+Con el servidor en marcha, desde la raíz:
 
 ```bash
 npm run test:02
@@ -60,33 +135,12 @@ npm run test:03
 npm run test:04
 ```
 
-La prueba de la lección 5 corre contra tu aplicación ya desplegada, así que recibe la dirección de tu API como argumento:
+La de la lección 5 usa la API ya desplegada:
 
 ```bash
 npm run test:05 -- https://tu-api.vercel.app
 ```
 
-## Estructura
+## Lo que sigue
 
-```
-client/    front end de React con Vite
-server/    API de Express con TypeScript y Mongoose
-tests/     pruebas de verificación de cada lección
-```
-
-## API
-
-| Método | Ruta | Requiere token | Descripción |
-|--------|------|----------------|-------------|
-| `POST` | `/auth/register` | No | Crea una cuenta |
-| `POST` | `/auth/login` | No | Inicia sesión y devuelve un token |
-| `GET` | `/auth/me` | Sí | Devuelve los datos de la cuenta actual |
-| `GET` | `/notes` | Sí | Lista tus notas, de la más reciente a la más antigua |
-| `POST` | `/notes` | Sí | Crea una nota a tu nombre |
-| `DELETE` | `/notes/:id` | Sí | Borra una nota tuya; una ajena responde 403 |
-
-Todas las respuestas tienen la misma forma:
-
-```json
-{ "success": true, "data": {}, "error": null }
-```
+Buscar dentro de las notas, fijar una, moverla de cuaderno, papelera y un modo demo para abrir el proyecto sin registrarse. También está pendiente dejar quieta una palabra que ya esté bien en inglés cuando la nota es en español.
