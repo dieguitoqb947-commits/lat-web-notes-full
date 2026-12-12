@@ -1,12 +1,23 @@
 import { useEffect, useState } from 'react';
 import type { FormEvent } from 'react';
 
-import type { Note } from '../../types';
+import type { Note, SpellLanguage } from '../../types';
+import { getLanguages } from '../../utils/api';
 import './NoteEditor.css';
+
+const FALLBACK_LANGUAGES: SpellLanguage[] = [
+  { code: 'es', name: 'Spanish' },
+  { code: 'en-US', name: 'English (US)' },
+  { code: 'fr', name: 'French' },
+  { code: 'pt-BR', name: 'Portuguese (Brazil)' },
+  { code: 'de-DE', name: 'German (Germany)' },
+  { code: 'it', name: 'Italian' },
+  { code: 'ru-RU', name: 'Russian' },
+];
 
 type Props = {
   note: Note | null;
-  onSave: (body: string) => Promise<void>;
+  onSave: (body: string, language: string) => Promise<void>;
   onDelete: (id: string) => Promise<void>;
 };
 
@@ -14,15 +25,26 @@ type View = 'original' | 'corrected';
 
 function NoteEditor({ note, onSave, onDelete }: Props) {
   const [body, setBody] = useState('');
+  const [language, setLanguage] = useState('es');
+  const [languages, setLanguages] = useState<SpellLanguage[]>(FALLBACK_LANGUAGES);
   const [view, setView] = useState<View>('original');
   const [isSaving, setIsSaving] = useState(false);
   const [submitError, setSubmitError] = useState('');
 
   useEffect(() => {
+    getLanguages()
+      .then((list) => {
+        if (list.length > 0) setLanguages(list);
+      })
+      .catch(() => setLanguages(FALLBACK_LANGUAGES));
+  }, []);
+
+  useEffect(() => {
     setBody(note?.body ?? '');
+    setLanguage(note?.language || 'es');
     setView('original');
     setSubmitError('');
-  }, [note?._id]);
+  }, [note?._id, note?.language]);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -30,7 +52,7 @@ function NoteEditor({ note, onSave, onDelete }: Props) {
     setIsSaving(true);
     setSubmitError('');
     try {
-      await onSave(body);
+      await onSave(body, language);
     } catch (err) {
       setSubmitError(err instanceof Error ? err.message : 'Algo salió mal');
     } finally {
@@ -57,9 +79,14 @@ function NoteEditor({ note, onSave, onDelete }: Props) {
     );
   }
 
+  const options = languages.some((item) => item.code === language)
+    ? languages
+    : [{ code: language, name: language }, ...languages];
+
   return (
     <form className="editor" onSubmit={handleSubmit}>
-      <div className="editor__toggle" role="group" aria-label="Versión de la nota">
+      <div className="editor__toolbar">
+        <div className="editor__toggle" role="group" aria-label="Versión de la nota">
         <button
           type="button"
           className={
@@ -82,6 +109,21 @@ function NoteEditor({ note, onSave, onDelete }: Props) {
         >
           Corregida
         </button>
+        </div>
+        <label className="editor__language">
+        Idioma
+        <select
+          value={language}
+          aria-label="Idioma"
+          onChange={(event) => setLanguage(event.target.value)}
+        >
+          {options.map((item) => (
+            <option key={item.code} value={item.code}>
+              {item.name}
+            </option>
+          ))}
+        </select>
+        </label>
       </div>
       {note.correctionFailed && (
         <p className="editor__warning">Se guardó, pero no se pudo corregir la ortografía.</p>

@@ -6,6 +6,7 @@ import cors from 'cors';
 import mongoose from 'mongoose';
 import noteRoutes from './routes/notes.js';
 import notebookRoutes from './routes/notebooks.js';
+import languageRoutes from './routes/languages.js';
 import authRoutes from './routes/auth.js';
 import { errorHandler, notFoundHandler } from './middleware/error.js';
 
@@ -28,6 +29,7 @@ app.get('/health', (_req, res) => {
 });
 app.use(noteRoutes);
 app.use(notebookRoutes);
+app.use(languageRoutes);
 app.use(authRoutes);
 
 app.use(notFoundHandler);

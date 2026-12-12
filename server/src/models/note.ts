@@ -6,6 +6,7 @@ const noteSchema = new Schema(
     body: { type: String, default: '' },
     correctedBody: { type: String, default: '' },
     correctionFailed: { type: Boolean, default: false },
+    language: { type: String, default: 'es' },
     owner: { type: Schema.Types.ObjectId, ref: 'User', required: true, index: true },
     notebook: {
       type: Schema.Types.ObjectId,

@@ -12,11 +12,17 @@ export type Note = {
   notebook: string;
   correctedBody: string;
   correctionFailed: boolean;
+  language: string;
   createdAt: string;
   updatedAt: string;
 };
 
 export type NoteBook = {
   _id: string;
+  name: string;
+};
+
+export type SpellLanguage = {
+  code: string;
   name: string;
 };

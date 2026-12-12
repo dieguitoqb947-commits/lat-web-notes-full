@@ -15,7 +15,7 @@ Cada persona tiene sus propios cuadernos. La pantalla tiene tres columnas: los c
 
 Una nota vacía no se envía al corrector. Si el corrector no responde, la nota se guarda igual y la pantalla avisa: «Se guardó, pero no se pudo corregir la ortografía.»
 
-El texto del borrador sale del servidor hacia [LanguageTool](https://languagetool.org/) solo para revisar la ortografía en español. No hace falta una clave.
+El texto del borrador sale del servidor hacia [LanguageTool](https://languagetool.org/) solo para revisar la ortografía. El idioma se elige en la nota. Una palabra que ya esté bien en otro idioma frecuente, y un nombre de código como `useState` o `MongoDB`, se quedan como los escribiste. No hace falta una clave.
 
 ## Cómo está hecha
 
@@ -101,6 +101,7 @@ Todas las rutas de cuadernos y notas piden el token en la cabecera `Authorizatio
 | `POST` | `/auth/login` | Devuelve un token y los datos de la cuenta |
 | `GET` | `/auth/me` | Devuelve la cuenta del token |
 | `GET` | `/health` | Responde que la API está en marcha |
+| `GET` | `/languages` | Lista los idiomas del corrector. No pide token |
 | `GET` | `/notebooks` | Lista tus cuadernos. Si no hay ninguno, crea **Notas** |
 | `POST` | `/notebooks` | Crea un cuaderno. El cuerpo lleva `name` |
 | `PATCH` | `/notebooks/:id` | Cambia el nombre |
@@ -116,6 +117,7 @@ Al crear o editar, la nota guarda:
 - `correctedBody`: el texto corregido
 - `correctionFailed`: `true` si LanguageTool no respondió
 - `title`: la primera línea con texto, sin el guion de una lista
+- `language`: el código del idioma elegido, por ejemplo `es` o `en-US`
 
 ## Estructura
 

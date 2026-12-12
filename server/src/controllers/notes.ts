@@ -3,6 +3,7 @@ import mongoose from 'mongoose';
 import Note from '../models/note.js';
 import Notebook from '../models/notebook.js';
 import { formatNote } from '../services/formatNote.js';
+import { resolveLanguage } from '../services/languages.js';
 import { ensureDefaultNotebook } from '../services/notebooks.js';
 
 function readId(value: string | string[] | undefined) {
@@ -49,7 +50,8 @@ export const getNotes = async (req: Request, res: Response) => {
 export const createNote = async (req: Request, res: Response) => {
   const userId = req.user!.userId;
   const body = typeof req.body.body === 'string' ? req.body.body : '';
-  const formatted = await formatNote(body);
+  const language = await resolveLanguage(req.body.language);
+  const formatted = await formatNote(body, language);
 
   const notebooks = await ensureDefaultNotebook(userId);
   const requested =
@@ -70,6 +72,7 @@ export const createNote = async (req: Request, res: Response) => {
     body,
     correctedBody: formatted.correctedBody,
     correctionFailed: formatted.correctionFailed,
+    language,
     owner: userId,
     notebook: notebook._id,
   });
@@ -86,7 +89,8 @@ export const updateNote = async (req: Request, res: Response) => {
     return;
   }
 
-  const formatted = await formatNote(body);
+  const language = await resolveLanguage(req.body.language);
+  const formatted = await formatNote(body, language);
 
   const note = await Note.findOneAndUpdate(
     { _id: id, owner: req.user!.userId },
@@ -95,6 +99,7 @@ export const updateNote = async (req: Request, res: Response) => {
       body,
       correctedBody: formatted.correctedBody,
       correctionFailed: formatted.correctionFailed,
+      language,
     },
     { new: true, runValidators: true },
   );

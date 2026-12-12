@@ -1,4 +1,4 @@
-import type { CurrentUser, Note, NoteBook } from '../types';
+import type { CurrentUser, Note, NoteBook, SpellLanguage } from '../types';
 
 const API_URL = import.meta.env.VITE_API_URL ?? 'http://localhost:3000';
 
@@ -89,10 +89,14 @@ export function createNote(
   });
 }
 
-export function updateNote(id: string, body: string): Promise<Note> {
+export function getLanguages(): Promise<SpellLanguage[]> {
+  return request<SpellLanguage[]>('/languages');
+}
+
+export function updateNote(id: string, body: string, language: string): Promise<Note> {
   return request<Note>(`/notes/${id}`, {
     method: 'PATCH',
-    body: JSON.stringify({ body }),
+    body: JSON.stringify({ body, language }),
   });
 }
 

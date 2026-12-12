@@ -108,9 +108,9 @@ function NotesPage() {
     }
   }
 
-  async function handleSaveNote(body: string) {
+  async function handleSaveNote(body: string, language: string) {
     if (!selectedNote) return;
-    const updated = await updateNote(selectedNote._id, body);
+    const updated = await updateNote(selectedNote._id, body, language);
     setNotes((prev) =>
       prev.map((note) => (note._id === updated._id ? updated : note)).sort(byRecent),
     );
