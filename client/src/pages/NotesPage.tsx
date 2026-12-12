@@ -25,6 +25,7 @@ function NotesPage() {
   const [selectedNotebookId, setSelectedNotebookId] = useState('');
   const [notes, setNotes] = useState<Note[]>([]);
   const [selectedNoteId, setSelectedNoteId] = useState('');
+  const [query, setQuery] = useState('');
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState('');
 
@@ -41,6 +42,7 @@ function NotesPage() {
   useEffect(() => {
     if (!selectedNotebookId) return;
     let active = true;
+    setQuery('');
     setNotes([]);
     setSelectedNoteId('');
     getNotes(selectedNotebookId)
@@ -100,6 +102,7 @@ function NotesPage() {
     if (!selectedNotebookId) return;
     try {
       setError('');
+      setQuery('');
       const note = await createNote('Sin título', '', selectedNotebookId);
       setNotes((prev) => [note, ...prev]);
       setSelectedNoteId(note._id);
@@ -138,7 +141,9 @@ function NotesPage() {
       />
       <NoteList
         notes={notes}
+        query={query}
         selectedId={selectedNoteId}
+        onQueryChange={setQuery}
         onSelect={setSelectedNoteId}
         onCreate={handleCreateNote}
       />

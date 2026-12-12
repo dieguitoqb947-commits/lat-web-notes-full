@@ -8,7 +8,7 @@ Cada persona tiene sus propios cuadernos. La pantalla tiene tres columnas: los c
 
 - Crear una cuenta e iniciar sesión. Cada cuaderno y cada nota pertenecen a quien entró.
 - Crear, renombrar y borrar cuadernos. Si todavía no tienes ninguno, aparece uno llamado **Notas** y las notas que ya existían quedan ahí. Un cuaderno solo se borra si está vacío, y siempre tiene que quedar al menos uno.
-- Crear, abrir, editar y eliminar notas. En el centro se ven las del cuaderno abierto, la última que tocaste arriba.
+- Crear, abrir, editar y eliminar notas. En el centro se ven las del cuaderno abierto, la última que tocaste arriba. El campo **Buscar** filtra esa lista por el título y por el texto, sin distinguir mayúsculas ni acentos.
 - Escribir en **Original**. Esa es la única vista que se edita.
 - Ver **Corregida** después de guardar. Ahí el texto tiene la ortografía revisada y la primera letra en mayúscula. Una línea que empieza por `- ` se muestra como una lista.
 - El título de la lista sale solo de la primera línea. No hay un campo de título aparte.
