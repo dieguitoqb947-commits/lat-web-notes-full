@@ -59,6 +59,31 @@
   background-color: var(--color-bg-secondary);
 }
 
+.editor__tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.editor__tag {
+  padding: 0;
+  line-height: 0;
+  background: transparent;
+  border: 2px solid transparent;
+  border-radius: 999px;
+}
+
+.editor__tag_active {
+  border-color: var(--color-text-primary);
+}
+
+.editor__tag img,
+.editor__tag-image {
+  display: block;
+  height: 32px;
+  width: auto;
+}
+
 .editor__warning {
   color: var(--color-text-secondary);
   font-size: 0.85rem;

@@ -1,3 +1,13 @@
+@import './components/AppLayout/AppLayout.css';
+@import './components/Header/Header.css';
+@import './components/Icon/Icon.css';
+@import './pages/NotesPage.css';
+@import './pages/NoteBookList/noteBookList.css';
+@import './pages/NoteList/noteList.css';
+@import './pages/NoteEditor/NoteEditor.css';
+@import './pages/SignUpPage.css';
+@import './pages/NotFoundPage.css';
+
 *,
 *::before,
 *::after {
@@ -50,118 +60,4 @@ button {
 button:disabled {
   cursor: not-allowed;
   opacity: 0.5;
-}
-
-
-
-.notes__list {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  list-style: none;
-}
-
-.notes__message {
-  color: var(--color-text-secondary);
-  text-align: center;
-}
-
-.notes__message_error {
-  color: var(--color-danger);
-}
-
-
-
-.form {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-  max-width: 380px;
-  margin: 48px auto;
-  padding: 24px;
-  background-color: var(--color-bg-primary);
-  border: 1px solid var(--color-border);
-  border-radius: 14px;
-  box-shadow: var(--shadow);
-}
-
-.form__title {
-  font-size: 1.3rem;
-  font-weight: 700;
-  text-align: center;
-}
-
-.form__input-container {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
-.form__label {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  font-size: 0.85rem;
-  color: var(--color-text-secondary);
-}
-
-.form__input {
-  width: 100%;
-  padding: 8px 12px;
-  font-size: 1rem;
-  font-family: inherit;
-  color: var(--color-text-primary);
-  background-color: var(--color-bg-primary);
-  border: 1px solid var(--color-border);
-  border-radius: 8px;
-}
-
-.form__input:focus {
-  outline: 2px solid var(--color-accent);
-  outline-offset: -1px;
-}
-
-.form__submit-btn {
-  padding: 10px 16px;
-  font-size: 1rem;
-  font-weight: 500;
-  color: var(--color-text-primary);
-  background-color: var(--color-accent);
-  border: none;
-  border-radius: 8px;
-}
-
-.form__submit-btn:not(:disabled):hover {
-  background-color: var(--color-accent-hover);
-}
-
-.form__error {
-  font-size: 0.85rem;
-  color: var(--color-danger);
-}
-
-.form__text {
-  font-size: 0.85rem;
-  color: var(--color-text-secondary);
-  text-align: center;
-}
-
-@media (max-width: 800px) {
-  .form {
-    margin: 24px 16px;
-  }
-}
-
-
-.not-found {
-  text-align: center;
-}
-
-.not-found__title {
-  font-size: 3rem;
-}
-
-.not-found__text {
-  margin-bottom: 8px;
-  color: var(--color-text-secondary);
 }

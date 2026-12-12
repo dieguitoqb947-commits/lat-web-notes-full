@@ -6,8 +6,17 @@ import { formatNote } from '../services/formatNote.js';
 import { resolveLanguage } from '../services/languages.js';
 import { ensureDefaultNotebook } from '../services/notebooks.js';
 
+const NOTE_TAGS = ['life', 'school', 'work'];
+
 function readId(value: string | string[] | undefined) {
   return Array.isArray(value) ? value[0] : value;
+}
+
+function readTag(value: unknown): string | null | undefined {
+  if (value === undefined) return undefined;
+  if (value === null || value === '') return null;
+  if (typeof value === 'string' && NOTE_TAGS.includes(value)) return value;
+  return undefined;
 }
 
 function invalidId(res: Response) {
@@ -62,6 +71,15 @@ export const createNote = async (req: Request, res: Response) => {
   const userId = req.user!.userId;
   const body = typeof req.body.body === 'string' ? req.body.body : '';
   const language = await resolveLanguage(req.body.language);
+  const tag = readTag(req.body.tag);
+  if (req.body.tag !== undefined && tag === undefined) {
+    res.status(400).json({
+      success: false,
+      data: null,
+      error: { message: 'Etiqueta inválida' },
+    });
+    return;
+  }
   const formatted = await formatNote(body, language);
 
   const notebooks = await ensureDefaultNotebook(userId);
@@ -84,6 +102,7 @@ export const createNote = async (req: Request, res: Response) => {
     correctedBody: formatted.correctedBody,
     correctionFailed: formatted.correctionFailed,
     language,
+    tag: tag ?? null,
     owner: userId,
     notebook: notebook._id,
   });
@@ -120,6 +139,15 @@ export const updateNote = async (req: Request, res: Response) => {
   }
 
   const language = await resolveLanguage(req.body.language);
+  const tag = readTag(req.body.tag);
+  if (req.body.tag !== undefined && tag === undefined) {
+    res.status(400).json({
+      success: false,
+      data: null,
+      error: { message: 'Etiqueta inválida' },
+    });
+    return;
+  }
   const formatted = await formatNote(body, language);
 
   const note = await Note.findOneAndUpdate(
@@ -130,6 +158,7 @@ export const updateNote = async (req: Request, res: Response) => {
       correctedBody: formatted.correctedBody,
       correctionFailed: formatted.correctionFailed,
       language,
+      ...(tag !== undefined ? { tag } : {}),
     },
     { new: true, runValidators: true },
   );

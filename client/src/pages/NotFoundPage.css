@@ -1,0 +1,12 @@
+.not-found {
+  text-align: center;
+}
+
+.not-found__title {
+  font-size: 3rem;
+}
+
+.not-found__text {
+  margin-bottom: 8px;
+  color: var(--color-text-secondary);
+}

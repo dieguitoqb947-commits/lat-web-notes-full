@@ -17,7 +17,6 @@ import {
 import NoteBookList from './NoteBookList/NoteBookList';
 import NoteEditor from './NoteEditor/NoteEditor';
 import NoteList from './NoteList/NoteList';
-import './NotesPage.css';
 
 type Pane = 'notebooks' | 'notes' | 'editor';
 
@@ -145,9 +144,13 @@ function NotesPage() {
     }
   }
 
-  async function handleSaveNote(body: string, language: string) {
+  async function handleSaveNote(
+    body: string,
+    language: string,
+    tag: Note['tag'],
+  ) {
     if (!selectedNote) return;
-    const updated = await updateNote(selectedNote._id, body, language);
+    const updated = await updateNote(selectedNote._id, body, language, tag);
     setNotes((prev) =>
       prev.map((note) => (note._id === updated._id ? updated : note)).sort(byRecent),
     );

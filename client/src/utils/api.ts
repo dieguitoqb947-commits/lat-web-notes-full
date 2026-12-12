@@ -97,10 +97,15 @@ export function getLanguages(): Promise<SpellLanguage[]> {
   return request<SpellLanguage[]>('/languages');
 }
 
-export function updateNote(id: string, body: string, language: string): Promise<Note> {
+export function updateNote(
+  id: string,
+  body: string,
+  language: string,
+  tag: Note['tag'],
+): Promise<Note> {
   return request<Note>(`/notes/${id}`, {
     method: 'PATCH',
-    body: JSON.stringify({ body, language }),
+    body: JSON.stringify({ body, language, tag: tag ?? null }),
   });
 }
 

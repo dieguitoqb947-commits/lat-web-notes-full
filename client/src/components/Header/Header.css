@@ -7,27 +7,32 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
+
   gap: 16px;
   width: 100%;
   margin: 0 auto;
   padding: 16px;
+ 
 }
 
 .header__logo {
-  font-size: 1.1rem;
+  font-size: 1.2rem;
   font-weight: 700;
   color: var(--color-text-primary);
   text-decoration: none;
+ 
 }
 
 .header__logo:hover {
   text-decoration: none;
+  color: var(--color-text-secondary);
 }
 
 .header__nav {
   display: flex;
   align-items: center;
   gap: 16px;
+ 
 }
 
 .header__nav-link {
@@ -46,6 +51,16 @@
 
 .header__text {
   color: var(--color-text-secondary);
+}
+
+.header__subtitle {
+  color: var(--color-text-primary);
+  font-size: 0.9rem;
+  font-weight: 500;
+  font-style: italic;
+  margin-right: auto;
+
+  
 }
 
 .header__logout-btn {

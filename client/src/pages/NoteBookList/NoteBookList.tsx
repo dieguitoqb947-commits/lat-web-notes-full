@@ -1,7 +1,7 @@
 import type { NoteBook } from '../../types';
 import { useState } from 'react';
 import type { FormEvent } from 'react';
-import './noteBookList.css';
+import Icon from '../../components/Icon/Icon';
 
 type Props = {
   notebooks: NoteBook[];
@@ -51,7 +51,10 @@ function NoteBookList({
         {notebooks.map((notebook) => {
           const isActive = !trashActive && notebook._id === selectedId;
           return (
-            <li key={notebook._id}>
+            <li
+              key={notebook._id}
+              className={isActive ? 'notebooks__row notebooks__row_active' : 'notebooks__row'}
+            >
               {editingId === notebook._id ? (
                 <form className="notebooks__rename" onSubmit={handleRename}>
                   <input
@@ -66,50 +69,43 @@ function NoteBookList({
                   </button>
                 </form>
               ) : (
-                <button
-                  type="button"
-                  className={
-                    isActive
-                      ? 'notebooks__item notebooks__item_active'
-                      : 'notebooks__item'
-                  }
-                  onClick={() => onSelect(notebook._id)}
-                >
-                  {notebook.name}
-                </button>
-              )}
-              {isActive && editingId !== notebook._id && (
-                <div className="notebooks__actions">
+                <>
                   <button
                     type="button"
-                    className="notebooks__action"
-                    onClick={() => {
-                      setEditingId(notebook._id);
-                      setDraftName(notebook.name);
-                    }}
+                    className="notebooks__item"
+                    onClick={() => onSelect(notebook._id)}
                   >
-                    Renombrar
+                    {notebook.name}
                   </button>
-                  <button
-                    type="button"
-                    className="notebooks__action"
-                    onClick={() => onDelete(notebook._id)}
-                  >
-                    Borrar
-                  </button>
-                </div>
+                  {isActive && (
+                    <div className="notebooks__actions">
+                      <button
+                        type="button"
+                        className="notebooks__action"
+                        onClick={() => {
+                          setEditingId(notebook._id);
+                          setDraftName(notebook.name);
+                        }}
+                      >
+                        <Icon name="pencil" />
+                        Renombrar
+                      </button>
+                      <button
+                        type="button"
+                        className="notebooks__action notebooks__action_danger"
+                        onClick={() => onDelete(notebook._id)}
+                      >
+                        <Icon name="trash" />
+                        Borrar
+                      </button>
+                    </div>
+                  )}
+                </>
               )}
             </li>
           );
         })}
       </ul>
-      <button
-        type="button"
-        className={trashActive ? 'notebooks__item notebooks__item_active' : 'notebooks__item'}
-        onClick={onOpenTrash}
-      >
-        Papelera
-      </button>
       <form className="notebooks__form" onSubmit={handleSubmit}>
         <input
           className="notebooks__input"
@@ -119,9 +115,22 @@ function NoteBookList({
           onChange={(event) => setName(event.target.value)}
         />
         <button className="notebooks__button" type="submit">
+          <Icon name="plus" />
           Crear
         </button>
       </form>
+      <button
+        type="button"
+        className={
+          trashActive
+            ? 'notebooks__item notebooks__trash notebooks__item_active'
+            : 'notebooks__item notebooks__trash'
+        }
+        onClick={onOpenTrash}
+      >
+        <Icon name="trash" />
+        Papelera
+      </button>
     </aside>
   );
 }

@@ -7,6 +7,7 @@ const noteSchema = new Schema(
     correctedBody: { type: String, default: '' },
     correctionFailed: { type: Boolean, default: false },
     language: { type: String, default: 'es' },
+    tag: { type: String, default: null },
     deletedAt: { type: Date, default: null },
     owner: { type: Schema.Types.ObjectId, ref: 'User', required: true, index: true },
     notebook: {

@@ -1,5 +1,6 @@
 import type { Note } from '../../types';
-import './noteList.css';
+import Icon from '../../components/Icon/Icon';
+import { noteTag } from '../../utils/noteTags';
 
 type Props = {
   notes: Note[];
@@ -30,6 +31,7 @@ function NoteList({
     <section className="note-list">
       {onBack && (
         <button type="button" className="pane-back" onClick={onBack}>
+          <Icon name="arrow-left" />
           Volver
         </button>
       )}
@@ -37,40 +39,48 @@ function NoteList({
         <h2 className="note-list__title">Notas</h2>
         {showCreate && (
           <button type="button" className="note-list__add" onClick={onCreate}>
+            <Icon name="plus" />
             Nueva nota
           </button>
         )}
       </div>
       {notes.length > 0 && (
-        <input
-          className="note-list__search"
-          type="search"
-          value={query}
-          placeholder="Buscar"
-          aria-label="Buscar"
-          onChange={(event) => onQueryChange(event.target.value)}
-        />
+        <label className="note-list__search-wrap">
+          <Icon name="search" />
+          <input
+            className="note-list__search"
+            type="search"
+            value={query}
+            placeholder="Buscar"
+            aria-label="Buscar"
+            onChange={(event) => onQueryChange(event.target.value)}
+          />
+        </label>
       )}
       {notes.length === 0 && <p className="note-list__empty">{emptyMessage}</p>}
       {notes.length > 0 && visible.length === 0 && (
         <p className="note-list__empty">Ninguna nota coincide.</p>
       )}
       <ul className="note-list__items">
-        {visible.map((note) => (
-          <li key={note._id}>
-            <button
-              type="button"
-              className={
-                note._id === selectedId
-                  ? 'note-list__item note-list__item_active'
-                  : 'note-list__item'
-              }
-              onClick={() => onSelect(note._id)}
-            >
-              {note.title}
-            </button>
-          </li>
-        ))}
+        {visible.map((note) => {
+          const tag = noteTag(note.tag);
+          return (
+            <li key={note._id}>
+              <button
+                type="button"
+                className={
+                  note._id === selectedId
+                    ? 'note-list__item note-list__item_active'
+                    : 'note-list__item'
+                }
+                onClick={() => onSelect(note._id)}
+              >
+                <span className="note-list__item-title">{note.title}</span>
+                {tag && <img className="note-list__tag" src={tag.src} alt={tag.label} />}
+              </button>
+            </li>
+          );
+        })}
       </ul>
     </section>
   );
@@ -79,7 +89,9 @@ function NoteList({
 function matchesQuery(note: Note, query: string): boolean {
   const needle = fold(query.trim());
   if (!needle) return true;
-  return [note.title, note.body, note.correctedBody].some((text) => fold(text).includes(needle));
+  return [note.title, note.body, note.correctedBody, noteTag(note.tag)?.label ?? ''].some((text) =>
+    fold(text).includes(needle),
+  );
 }
 
 function fold(value: string): string {
