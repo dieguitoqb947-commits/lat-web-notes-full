@@ -146,6 +146,12 @@ button:disabled {
   text-align: center;
 }
 
+@media (max-width: 800px) {
+  .form {
+    margin: 24px 16px;
+  }
+}
+
 
 .not-found {
   text-align: center;

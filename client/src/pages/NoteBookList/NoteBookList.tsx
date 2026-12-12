@@ -10,6 +10,8 @@ type Props = {
   onCreate: (name: string) => void;
   onRename: (id: string, name: string) => void;
   onDelete: (id: string) => void;
+  trashActive: boolean;
+  onOpenTrash: () => void;
 };
 
 function NoteBookList({
@@ -19,6 +21,8 @@ function NoteBookList({
   onCreate,
   onRename,
   onDelete,
+  trashActive,
+  onOpenTrash,
 }: Props) {
   const [name, setName] = useState('');
   const [editingId, setEditingId] = useState('');
@@ -45,7 +49,7 @@ function NoteBookList({
       <h2 className="notebooks__title">Cuadernos</h2>
       <ul className="notebooks__list">
         {notebooks.map((notebook) => {
-          const isActive = notebook._id === selectedId;
+          const isActive = !trashActive && notebook._id === selectedId;
           return (
             <li key={notebook._id}>
               {editingId === notebook._id ? (
@@ -99,6 +103,13 @@ function NoteBookList({
           );
         })}
       </ul>
+      <button
+        type="button"
+        className={trashActive ? 'notebooks__item notebooks__item_active' : 'notebooks__item'}
+        onClick={onOpenTrash}
+      >
+        Papelera
+      </button>
       <form className="notebooks__form" onSubmit={handleSubmit}>
         <input
           className="notebooks__input"

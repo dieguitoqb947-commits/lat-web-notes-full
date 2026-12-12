@@ -5,21 +5,41 @@ type Props = {
   notes: Note[];
   query: string;
   selectedId: string;
+  emptyMessage: string;
+  showCreate: boolean;
   onQueryChange: (query: string) => void;
   onSelect: (id: string) => void;
   onCreate: () => void;
+  onBack?: () => void;
 };
 
-function NoteList({ notes, query, selectedId, onQueryChange, onSelect, onCreate }: Props) {
+function NoteList({
+  notes,
+  query,
+  selectedId,
+  emptyMessage,
+  showCreate,
+  onQueryChange,
+  onSelect,
+  onCreate,
+  onBack,
+}: Props) {
   const visible = notes.filter((note) => matchesQuery(note, query));
 
   return (
     <section className="note-list">
+      {onBack && (
+        <button type="button" className="pane-back" onClick={onBack}>
+          Volver
+        </button>
+      )}
       <div className="note-list__header">
         <h2 className="note-list__title">Notas</h2>
-        <button type="button" className="note-list__add" onClick={onCreate}>
-          Nueva nota
-        </button>
+        {showCreate && (
+          <button type="button" className="note-list__add" onClick={onCreate}>
+            Nueva nota
+          </button>
+        )}
       </div>
       {notes.length > 0 && (
         <input
@@ -31,7 +51,7 @@ function NoteList({ notes, query, selectedId, onQueryChange, onSelect, onCreate 
           onChange={(event) => onQueryChange(event.target.value)}
         />
       )}
-      {notes.length === 0 && <p className="note-list__empty">Este cuaderno no tiene notas.</p>}
+      {notes.length === 0 && <p className="note-list__empty">{emptyMessage}</p>}
       {notes.length > 0 && visible.length === 0 && (
         <p className="note-list__empty">Ninguna nota coincide.</p>
       )}

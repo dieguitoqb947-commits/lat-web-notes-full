@@ -13,6 +13,7 @@ export type Note = {
   correctedBody: string;
   correctionFailed: boolean;
   language: string;
+  deletedAt?: string | null;
   createdAt: string;
   updatedAt: string;
 };

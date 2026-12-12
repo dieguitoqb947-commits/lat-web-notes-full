@@ -101,7 +101,11 @@ export const deleteNotebook = async (req: Request, res: Response) => {
     return;
   }
 
-  const notes = await Note.countDocuments({ notebook: notebook._id, owner: req.user!.userId });
+  const notes = await Note.countDocuments({
+    notebook: notebook._id,
+    owner: req.user!.userId,
+    deletedAt: null,
+  });
   if (notes > 0) {
     res.status(400).json({
       success: false,

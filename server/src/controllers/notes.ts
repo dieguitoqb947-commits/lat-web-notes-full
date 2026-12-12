@@ -27,7 +27,18 @@ export const getNotes = async (req: Request, res: Response) => {
   const userId = req.user!.userId;
   await ensureDefaultNotebook(userId);
 
-  const filter: { owner: string; notebook?: string } = { owner: userId };
+  if (req.query.trash === '1') {
+    const notes = await Note.find({ owner: userId, deletedAt: { $ne: null } }).sort({
+      deletedAt: -1,
+    });
+    res.status(200).json({ success: true, data: notes, error: null });
+    return;
+  }
+
+  const filter: { owner: string; notebook?: string; deletedAt: null } = {
+    owner: userId,
+    deletedAt: null,
+  };
   const notebookId = typeof req.query.notebook === 'string' ? req.query.notebook : '';
 
   if (notebookId) {
@@ -89,6 +100,25 @@ export const updateNote = async (req: Request, res: Response) => {
     return;
   }
 
+  const existing = await Note.findById(id);
+  if (!existing || existing.owner.toString() !== req.user!.userId) {
+    res.status(404).json({
+      success: false,
+      data: null,
+      error: { message: 'No se encontró la nota' },
+    });
+    return;
+  }
+
+  if (existing.deletedAt) {
+    res.status(400).json({
+      success: false,
+      data: null,
+      error: { message: 'La nota está en la papelera' },
+    });
+    return;
+  }
+
   const language = await resolveLanguage(req.body.language);
   const formatted = await formatNote(body, language);
 
@@ -116,12 +146,12 @@ export const updateNote = async (req: Request, res: Response) => {
   res.status(200).json({ success: true, data: note, error: null });
 };
 
-export const deleteNote = async (req: Request, res: Response) => {
+async function ownedNote(req: Request, res: Response) {
   const id = readId(req.params.id);
 
   if (!id || !mongoose.isValidObjectId(id)) {
     invalidId(res);
-    return;
+    return null;
   }
 
   const note = await Note.findById(id);
@@ -132,7 +162,7 @@ export const deleteNote = async (req: Request, res: Response) => {
       data: null,
       error: { message: 'No se encontró la nota' },
     });
-    return;
+    return null;
   }
 
   if (note.owner.toString() !== req.user!.userId) {
@@ -141,8 +171,43 @@ export const deleteNote = async (req: Request, res: Response) => {
       data: null,
       error: { message: 'No puedes eliminar una nota que no es tuya' },
     });
-    return;
+    return null;
   }
+
+  return note;
+}
+
+export const deleteNote = async (req: Request, res: Response) => {
+  const note = await ownedNote(req, res);
+  if (!note) return;
+
+  if (!note.deletedAt) {
+    note.deletedAt = new Date();
+    await note.save();
+  }
+
+  res.status(200).json({ success: true, data: note, error: null });
+};
+
+export const restoreNote = async (req: Request, res: Response) => {
+  const note = await ownedNote(req, res);
+  if (!note) return;
+
+  const notebook = await notebookForUser(req.user!.userId, String(note.notebook));
+  if (!notebook) {
+    const notebooks = await ensureDefaultNotebook(req.user!.userId);
+    note.notebook = notebooks[0]._id;
+  }
+
+  note.deletedAt = null;
+  await note.save();
+
+  res.status(200).json({ success: true, data: note, error: null });
+};
+
+export const deleteNoteForever = async (req: Request, res: Response) => {
+  const note = await ownedNote(req, res);
+  if (!note) return;
 
   await note.deleteOne();
 

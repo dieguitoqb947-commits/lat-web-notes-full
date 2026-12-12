@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 
 import type { Note, SpellLanguage } from '../../types';
@@ -19,17 +19,25 @@ type Props = {
   note: Note | null;
   onSave: (body: string, language: string) => Promise<void>;
   onDelete: (id: string) => Promise<void>;
+  onRestore: (id: string) => Promise<void>;
+  onDeleteForever: (id: string) => Promise<void>;
+  onBack?: () => void;
 };
+
+type ConfirmMode = 'trash' | 'permanent';
 
 type View = 'original' | 'corrected';
 
-function NoteEditor({ note, onSave, onDelete }: Props) {
+function NoteEditor({ note, onSave, onDelete, onRestore, onDeleteForever, onBack }: Props) {
   const [body, setBody] = useState('');
   const [language, setLanguage] = useState('es');
   const [languages, setLanguages] = useState<SpellLanguage[]>(FALLBACK_LANGUAGES);
   const [view, setView] = useState<View>('original');
   const [isSaving, setIsSaving] = useState(false);
   const [submitError, setSubmitError] = useState('');
+  const [confirmMode, setConfirmMode] = useState<ConfirmMode>('trash');
+  const [confirmOpen, setConfirmOpen] = useState(false);
+  const confirmDialog = useRef<HTMLDialogElement>(null);
 
   useEffect(() => {
     getLanguages()
@@ -44,6 +52,7 @@ function NoteEditor({ note, onSave, onDelete }: Props) {
     setLanguage(note?.language || 'es');
     setView('original');
     setSubmitError('');
+    confirmDialog.current?.close();
   }, [note?._id, note?.language]);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -60,12 +69,45 @@ function NoteEditor({ note, onSave, onDelete }: Props) {
     }
   }
 
-  async function handleDelete() {
+  useEffect(() => {
+    if (!confirmOpen) return;
+    const dialog = confirmDialog.current;
+    if (dialog && !dialog.open) dialog.showModal();
+  }, [confirmOpen, confirmMode]);
+
+  function openDeleteDialog() {
+    setConfirmMode('trash');
+    setConfirmOpen(true);
+  }
+
+  function openPermanentDialog() {
+    setConfirmMode('permanent');
+    setConfirmOpen(true);
+  }
+
+  function closeDeleteDialog() {
+    confirmDialog.current?.close();
+    setConfirmOpen(false);
+  }
+
+  async function handleRestore() {
     if (!note) return;
-    if (!window.confirm('¿Eliminar esta nota?')) return;
     setSubmitError('');
     try {
-      await onDelete(note._id);
+      await onRestore(note._id);
+    } catch (err) {
+      setSubmitError(err instanceof Error ? err.message : 'Algo salió mal');
+    }
+  }
+
+  async function confirmDelete() {
+    if (!note) return;
+    const mode = confirmMode;
+    closeDeleteDialog();
+    setSubmitError('');
+    try {
+      if (mode === 'permanent') await onDeleteForever(note._id);
+      else await onDelete(note._id);
     } catch (err) {
       setSubmitError(err instanceof Error ? err.message : 'Algo salió mal');
     }
@@ -74,6 +116,11 @@ function NoteEditor({ note, onSave, onDelete }: Props) {
   if (!note) {
     return (
       <section className="editor">
+        {onBack && (
+          <button type="button" className="pane-back" onClick={onBack}>
+            Volver
+          </button>
+        )}
         <p className="editor__empty">Elige una nota o crea una nueva.</p>
       </section>
     );
@@ -85,6 +132,11 @@ function NoteEditor({ note, onSave, onDelete }: Props) {
 
   return (
     <form className="editor" onSubmit={handleSubmit}>
+      {onBack && (
+        <button type="button" className="pane-back" onClick={onBack}>
+          Volver
+        </button>
+      )}
       <div className="editor__toolbar">
         <div className="editor__toggle" role="group" aria-label="Versión de la nota">
         <button
@@ -110,6 +162,7 @@ function NoteEditor({ note, onSave, onDelete }: Props) {
           Corregida
         </button>
         </div>
+        {!note.deletedAt && (
         <label className="editor__language">
         Idioma
         <select
@@ -124,6 +177,7 @@ function NoteEditor({ note, onSave, onDelete }: Props) {
           ))}
         </select>
         </label>
+        )}
       </div>
       {note.correctionFailed && (
         <p className="editor__warning">Se guardó, pero no se pudo corregir la ortografía.</p>
@@ -134,6 +188,7 @@ function NoteEditor({ note, onSave, onDelete }: Props) {
           value={body}
           aria-label="Borrador"
           placeholder="Escribe tu nota. La primera línea será el título."
+          readOnly={Boolean(note.deletedAt)}
           onChange={(event) => setBody(event.target.value)}
         />
       ) : (
@@ -141,13 +196,41 @@ function NoteEditor({ note, onSave, onDelete }: Props) {
       )}
       {submitError && <p className="editor__error">{submitError}</p>}
       <div className="editor__actions">
-        <button type="submit" className="editor__save" disabled={isSaving}>
-          {isSaving ? 'Guardando...' : 'Guardar'}
-        </button>
-        <button type="button" className="editor__delete" onClick={handleDelete}>
-          Eliminar
-        </button>
+        {note.deletedAt ? (
+          <>
+            <button type="button" className="editor__save" onClick={handleRestore}>
+              Recuperar
+            </button>
+            <button type="button" className="editor__delete" onClick={openPermanentDialog}>
+              Eliminar para siempre
+            </button>
+          </>
+        ) : (
+          <>
+            <button type="submit" className="editor__save" disabled={isSaving}>
+              {isSaving ? 'Guardando...' : 'Guardar'}
+            </button>
+            <button type="button" className="editor__delete" onClick={openDeleteDialog}>
+              Eliminar
+            </button>
+          </>
+        )}
       </div>
+      <dialog className="editor__dialog" ref={confirmDialog} onClose={() => setConfirmOpen(false)}>
+        <p className="editor__dialog-text">
+          {confirmMode === 'permanent'
+            ? '¿Eliminar esta nota para siempre?'
+            : '¿Mover esta nota a la papelera?'}
+        </p>
+        <div className="editor__dialog-actions">
+          <button type="button" className="editor__dialog-cancel" onClick={closeDeleteDialog}>
+            Cancelar
+          </button>
+          <button type="button" className="editor__delete" onClick={confirmDelete}>
+            {confirmMode === 'permanent' ? 'Eliminar' : 'Mover'}
+          </button>
+        </div>
+      </dialog>
     </form>
   );
 }

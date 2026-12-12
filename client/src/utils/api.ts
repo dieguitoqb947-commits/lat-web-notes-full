@@ -78,6 +78,10 @@ export function getNotes(notebookId: string): Promise<Note[]> {
   return request<Note[]>(`/notes?notebook=${notebookId}`);
 }
 
+export function getTrashNotes(): Promise<Note[]> {
+  return request<Note[]>('/notes?trash=1');
+}
+
 export function createNote(
   title: string,
   body: string,
@@ -100,6 +104,14 @@ export function updateNote(id: string, body: string, language: string): Promise<
   });
 }
 
-export function deleteNote(id: string): Promise<{ message: string }> {
-  return request<{ message: string }>(`/notes/${id}`, { method: 'DELETE' });
+export function deleteNote(id: string): Promise<Note> {
+  return request<Note>(`/notes/${id}`, { method: 'DELETE' });
+}
+
+export function restoreNote(id: string): Promise<Note> {
+  return request<Note>(`/notes/${id}/restore`, { method: 'POST' });
+}
+
+export function deleteNoteForever(id: string): Promise<{ message: string }> {
+  return request<{ message: string }>(`/notes/${id}/permanent`, { method: 'DELETE' });
 }

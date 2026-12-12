@@ -7,8 +7,8 @@ Cada persona tiene sus propios cuadernos. La pantalla tiene tres columnas: los c
 ## Qué puedes hacer
 
 - Crear una cuenta e iniciar sesión. Cada cuaderno y cada nota pertenecen a quien entró.
-- Crear, renombrar y borrar cuadernos. Si todavía no tienes ninguno, aparece uno llamado **Notas** y las notas que ya existían quedan ahí. Un cuaderno solo se borra si está vacío, y siempre tiene que quedar al menos uno.
-- Crear, abrir, editar y eliminar notas. En el centro se ven las del cuaderno abierto, la última que tocaste arriba. El campo **Buscar** filtra esa lista por el título y por el texto, sin distinguir mayúsculas ni acentos.
+- Crear, renombrar y borrar cuadernos. Si todavía no tienes ninguno, aparece uno llamado **Notas** y las notas que ya existían quedan ahí. Un cuaderno solo se borra si no le quedan notas vivas, y siempre tiene que quedar al menos uno. Las de la papelera no lo impiden.
+- Crear, abrir, editar y eliminar notas. En el centro se ven las del cuaderno abierto, la última que tocaste arriba. El campo **Buscar** filtra esa lista por el título y por el texto, sin distinguir mayúsculas ni acentos. Eliminar manda la nota a la papelera. Desde ahí se recupera o se borra del todo.
 - Escribir en **Original**. Esa es la única vista que se edita.
 - Ver **Corregida** después de guardar. Ahí el texto tiene la ortografía revisada y la primera letra en mayúscula. Una línea que empieza por `- ` se muestra como una lista.
 - El título de la lista sale solo de la primera línea. No hay un campo de título aparte.
@@ -109,7 +109,9 @@ Todas las rutas de cuadernos y notas piden el token en la cabecera `Authorizatio
 | `GET` | `/notes` | Lista tus notas, de la más reciente a la más antigua. Con `?notebook=` solo las de ese cuaderno |
 | `POST` | `/notes` | Crea una nota. El cuerpo lleva `body` y, si quieres, `notebook`. El título lo calcula el servidor |
 | `PATCH` | `/notes/:id` | Guarda el borrador y vuelve a armar la versión corregida |
-| `DELETE` | `/notes/:id` | Borra una nota tuya. Una ajena responde 403 |
+| `DELETE` | `/notes/:id` | Manda una nota tuya a la papelera. Una ajena responde 403 |
+| `POST` | `/notes/:id/restore` | Saca la nota de la papelera |
+| `DELETE` | `/notes/:id/permanent` | Borra la nota del todo. Una ajena responde 403 |
 
 Al crear o editar, la nota guarda:
 
