@@ -141,6 +141,4 @@ La de la lección 5 usa la API ya desplegada:
 npm run test:05 -- https://tu-api.vercel.app
 ```
 
-## Lo que sigue
 
-Buscar dentro de las notas, fijar una, moverla de cuaderno, papelera y un modo demo para abrir el proyecto sin registrarse. También está pendiente dejar quieta una palabra que ya esté bien en inglés cuando la nota es en español.
