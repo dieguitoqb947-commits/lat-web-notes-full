@@ -1,0 +1,78 @@
+.notebooks {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-width: 0;
+    min-height: 0;
+    padding: 16px;
+    background-color: var(--color-bg-primary);
+    border-right: 1px solid var(--color-border);
+    overflow: auto;
+  }
+
+  .notebooks__title {
+    font-size: 1rem;
+  }
+  
+  .notebooks__list {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    list-style: none;
+  }
+  
+  .notebooks__item {
+    width: 100%;
+    padding: 8px 10px;
+    text-align: left;
+    color: var(--color-text-primary);
+    background: transparent;
+    border: none;
+    border-radius: 8px;
+  }
+  
+  .notebooks__item_active {
+    background-color: var(--color-bg-secondary);
+  }
+  
+  .notebooks__form {
+    display: flex;
+    gap: 8px;
+  }
+  
+  .notebooks__input {
+    flex: 1;
+    min-width: 0;
+    padding: 8px;
+    font: inherit;
+    border: 1px solid var(--color-border);
+    border-radius: 8px;
+  }
+
+  .notebooks__button,
+  .notebooks__action {
+    padding: 6px 10px;
+    font: inherit;
+    font-size: 0.85rem;
+    color: var(--color-text-primary);
+    background-color: var(--color-bg-secondary);
+    border: 1px solid var(--color-border);
+    border-radius: 8px;
+  }
+
+  .notebooks__actions {
+    display: flex;
+    gap: 8px;
+  }
+
+  .notebooks__rename {
+    display: flex;
+    gap: 8px;
+  }
+
+  @media (max-width: 800px) {
+    .notebooks {
+      border-right: none;
+      border-bottom: 1px solid var(--color-border);
+    }
+  }

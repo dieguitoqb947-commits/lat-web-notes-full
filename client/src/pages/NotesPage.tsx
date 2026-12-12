@@ -1,51 +1,148 @@
 import { useEffect, useState } from 'react';
 
-import type { Note } from '../types';
-import { createNote, deleteNote, getNotes } from '../utils/api';
-import NoteCard from '../components/NoteCard/NoteCard';
-import NoteForm from '../components/NoteForm/NoteForm';
+import type { Note, NoteBook } from '../types';
+import {
+  createNote,
+  createNotebook,
+  deleteNote,
+  deleteNotebook,
+  getNotebooks,
+  getNotes,
+  renameNotebook,
+  updateNote,
+} from '../utils/api';
+import NoteBookList from './NoteBookList/NoteBookList';
+import NoteEditor from './NoteEditor/NoteEditor';
+import NoteList from './NoteList/NoteList';
+import './NotesPage.css';
+
+function byRecent(a: Note, b: Note) {
+  return (b.updatedAt ?? b.createdAt).localeCompare(a.updatedAt ?? a.createdAt);
+}
 
 function NotesPage() {
+  const [notebooks, setNotebooks] = useState<NoteBook[]>([]);
+  const [selectedNotebookId, setSelectedNotebookId] = useState('');
   const [notes, setNotes] = useState<Note[]>([]);
+  const [selectedNoteId, setSelectedNoteId] = useState('');
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState('');
 
   useEffect(() => {
-    getNotes()
-      .then(setNotes)
+    getNotebooks()
+      .then((list) => {
+        setNotebooks(list);
+        setSelectedNotebookId(list[0]?._id ?? '');
+      })
       .catch((err: Error) => setError(err.message))
       .finally(() => setIsLoading(false));
   }, []);
 
-  async function handleCreate(title: string, body: string) {
-    const note = await createNote(title, body);
-    setNotes((prev) => [note, ...prev]);
-  }
+  useEffect(() => {
+    if (!selectedNotebookId) return;
+    let active = true;
+    setNotes([]);
+    setSelectedNoteId('');
+    getNotes(selectedNotebookId)
+      .then((list) => {
+        if (!active) return;
+        setNotes(list);
+        setSelectedNoteId((current) =>
+          list.some((note) => note._id === current) ? current : (list[0]?._id ?? ''),
+        );
+      })
+      .catch((err: Error) => {
+        if (active) setError(err.message);
+      });
+    return () => {
+      active = false;
+    };
+  }, [selectedNotebookId]);
 
-  async function handleDelete(id: string) {
+  const selectedNote = notes.find((note) => note._id === selectedNoteId) ?? null;
+
+  async function handleCreateNotebook(name: string) {
     try {
-      await deleteNote(id);
-      setNotes((prev) => prev.filter((note) => note._id !== id));
+      setError('');
+      const notebook = await createNotebook(name);
+      setNotebooks((prev) => [...prev, notebook]);
+      setSelectedNotebookId(notebook._id);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Algo salió mal');
     }
   }
 
+  async function handleRenameNotebook(id: string, name: string) {
+    try {
+      setError('');
+      const notebook = await renameNotebook(id, name);
+      setNotebooks((prev) => prev.map((item) => (item._id === id ? notebook : item)));
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Algo salió mal');
+    }
+  }
+
+  async function handleDeleteNotebook(id: string) {
+    setError('');
+    try {
+      await deleteNotebook(id);
+      const next = notebooks.filter((item) => item._id !== id);
+      setNotebooks(next);
+      if (selectedNotebookId === id) {
+        setSelectedNotebookId(next[0]?._id ?? '');
+      }
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Algo salió mal');
+    }
+  }
+
+  async function handleCreateNote() {
+    if (!selectedNotebookId) return;
+    try {
+      setError('');
+      const note = await createNote('Sin título', '', selectedNotebookId);
+      setNotes((prev) => [note, ...prev]);
+      setSelectedNoteId(note._id);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Algo salió mal');
+    }
+  }
+
+  async function handleSaveNote(body: string) {
+    if (!selectedNote) return;
+    const updated = await updateNote(selectedNote._id, body);
+    setNotes((prev) =>
+      prev.map((note) => (note._id === updated._id ? updated : note)).sort(byRecent),
+    );
+  }
+
+  async function handleDeleteNote(id: string) {
+    setError('');
+    await deleteNote(id);
+    const next = notes.filter((note) => note._id !== id);
+    setNotes(next);
+    setSelectedNoteId(next[0]?._id ?? '');
+  }
+
   return (
-    <section className="notes">
-      <NoteForm onSubmit={handleCreate} />
-      {isLoading && <p className="notes__message">Cargando...</p>}
-      {error && <p className="notes__message notes__message_error">{error}</p>}
-      {!isLoading && !error && notes.length === 0 && (
-        <p className="notes__message">Todavía no tienes notas.</p>
-      )}
-      <ul className="notes__list">
-        {notes.map((note) => (
-          <li key={note._id}>
-            <NoteCard note={note} onDelete={handleDelete} />
-          </li>
-        ))}
-      </ul>
+    <section className="workspace">
+      {isLoading && <p className="workspace__status notes__message">Cargando...</p>}
+      {error && <p className="workspace__status notes__message notes__message_error">{error}</p>}
+      <NoteBookList
+        notebooks={notebooks}
+        selectedId={selectedNotebookId}
+        onSelect={setSelectedNotebookId}
+        onCreate={handleCreateNotebook}
+        onRename={handleRenameNotebook}
+        onDelete={handleDeleteNotebook}
+      />
+      <NoteList
+        notes={notes}
+        selectedId={selectedNoteId}
+        onSelect={setSelectedNoteId}
+        onCreate={handleCreateNote}
+      />
+      <NoteEditor note={selectedNote} onSave={handleSaveNote} onDelete={handleDeleteNote} />
     </section>
   );
 }

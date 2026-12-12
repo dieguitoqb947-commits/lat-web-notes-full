@@ -1,0 +1,105 @@
+.editor {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+  min-height: 0;
+  padding: 16px;
+  background-color: var(--color-bg-primary);
+}
+
+.editor__empty {
+  color: var(--color-text-secondary);
+}
+
+.editor__toggle {
+  display: flex;
+  gap: 4px;
+}
+
+.editor__toggle-btn {
+  padding: 6px 12px;
+  font: inherit;
+  font-size: 0.85rem;
+  color: var(--color-text-secondary);
+  background: transparent;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+}
+
+.editor__toggle-btn_active {
+  color: var(--color-text-primary);
+  background-color: var(--color-bg-secondary);
+}
+
+.editor__warning {
+  color: var(--color-text-secondary);
+  font-size: 0.85rem;
+}
+
+.editor__body {
+  width: 100%;
+  flex: 1;
+  min-height: 240px;
+  padding: 8px 12px;
+  font: inherit;
+  color: inherit;
+  background-color: var(--color-bg-primary);
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  resize: vertical;
+}
+
+.editor__body:focus {
+  outline: 2px solid var(--color-accent);
+  outline-offset: -1px;
+}
+
+.editor__corrected {
+  flex: 1;
+  min-height: 240px;
+  padding: 8px 4px;
+  overflow: auto;
+}
+
+.editor__paragraph {
+  margin-bottom: 8px;
+}
+
+.editor__list {
+  margin: 0 0 8px 1.2rem;
+}
+
+.editor__actions {
+  display: flex;
+  gap: 8px;
+}
+
+.editor__save,
+.editor__delete {
+  padding: 8px 16px;
+  font: inherit;
+  border-radius: 8px;
+}
+
+.editor__save {
+  font-weight: 500;
+  color: var(--color-text-primary);
+  background-color: var(--color-accent);
+  border: none;
+}
+
+.editor__save:hover:not(:disabled) {
+  background-color: var(--color-accent-hover);
+}
+
+.editor__delete {
+  color: var(--color-danger);
+  background: transparent;
+  border: 1px solid var(--color-border);
+}
+
+.editor__error {
+  color: var(--color-danger);
+  font-size: 0.85rem;
+}

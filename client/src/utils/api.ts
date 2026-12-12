@@ -1,4 +1,4 @@
-import type { CurrentUser, Note } from '../types';
+import type { CurrentUser, Note, NoteBook } from '../types';
 
 const API_URL = import.meta.env.VITE_API_URL ?? 'http://localhost:3000';
 
@@ -52,14 +52,47 @@ export async function getCurrentUser(): Promise<CurrentUser> {
   return user;
 }
 
-export function getNotes(): Promise<Note[]> {
-  return request<Note[]>('/notes');
+export function getNotebooks(): Promise<NoteBook[]> {
+  return request<NoteBook[]>('/notebooks');
 }
 
-export function createNote(title: string, body: string): Promise<Note> {
+export function createNotebook(name: string): Promise<NoteBook> {
+  return request<NoteBook>('/notebooks', {
+    method: 'POST',
+    body: JSON.stringify({ name }),
+  });
+}
+
+export function renameNotebook(id: string, name: string): Promise<NoteBook> {
+  return request<NoteBook>(`/notebooks/${id}`, {
+    method: 'PATCH',
+    body: JSON.stringify({ name }),
+  });
+}
+
+export function deleteNotebook(id: string): Promise<{ message: string }> {
+  return request<{ message: string }>(`/notebooks/${id}`, { method: 'DELETE' });
+}
+
+export function getNotes(notebookId: string): Promise<Note[]> {
+  return request<Note[]>(`/notes?notebook=${notebookId}`);
+}
+
+export function createNote(
+  title: string,
+  body: string,
+  notebookId: string,
+): Promise<Note> {
   return request<Note>('/notes', {
     method: 'POST',
-    body: JSON.stringify({ title, body }),
+    body: JSON.stringify({ title, body, notebook: notebookId }),
+  });
+}
+
+export function updateNote(id: string, body: string): Promise<Note> {
+  return request<Note>(`/notes/${id}`, {
+    method: 'PATCH',
+    body: JSON.stringify({ body }),
   });
 }
 

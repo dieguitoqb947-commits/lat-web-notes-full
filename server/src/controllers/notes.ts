@@ -1,31 +1,103 @@
 import type { Request, Response } from 'express';
+import mongoose from 'mongoose';
 import Note from '../models/note.js';
+import Notebook from '../models/notebook.js';
+import { formatNote } from '../services/formatNote.js';
+import { ensureDefaultNotebook } from '../services/notebooks.js';
+
+function readId(value: string | string[] | undefined) {
+  return Array.isArray(value) ? value[0] : value;
+}
+
+function invalidId(res: Response) {
+  res.status(400).json({
+    success: false,
+    data: null,
+    error: { message: 'Identificador inválido' },
+  });
+}
+
+async function notebookForUser(userId: string, notebookId: string) {
+  if (!mongoose.isValidObjectId(notebookId)) return null;
+  return Notebook.findOne({ _id: notebookId, owner: userId });
+}
 
 export const getNotes = async (req: Request, res: Response) => {
-  const notes = await Note.find({ owner: req.user?.userId }).sort({
-    createdAt: -1,
-  });
+  const userId = req.user!.userId;
+  await ensureDefaultNotebook(userId);
+
+  const filter: { owner: string; notebook?: string } = { owner: userId };
+  const notebookId = typeof req.query.notebook === 'string' ? req.query.notebook : '';
+
+  if (notebookId) {
+    const notebook = await notebookForUser(userId, notebookId);
+    if (!notebook) {
+      res.status(404).json({
+        success: false,
+        data: null,
+        error: { message: 'No se encontró el cuaderno' },
+      });
+      return;
+    }
+    filter.notebook = notebookId;
+  }
+
+  const notes = await Note.find(filter).sort({ updatedAt: -1, createdAt: -1 });
   res.status(200).json({ success: true, data: notes, error: null });
 };
 
 export const createNote = async (req: Request, res: Response) => {
-  const { title, body } = req.body;
+  const userId = req.user!.userId;
+  const body = typeof req.body.body === 'string' ? req.body.body : '';
+  const formatted = await formatNote(body);
 
-  if (!title || !body) {
-    res.status(400).json({
+  const notebooks = await ensureDefaultNotebook(userId);
+  const requested =
+    typeof req.body.notebook === 'string' ? req.body.notebook : String(notebooks[0]._id);
+  const notebook = await notebookForUser(userId, requested);
+
+  if (!notebook) {
+    res.status(404).json({
       success: false,
       data: null,
-      error: { message: 'Los campos title y body son obligatorios' },
+      error: { message: 'No se encontró el cuaderno' },
     });
     return;
   }
 
-  const note = await Note.create({ title, body, owner: req.user?.userId });
+  const note = await Note.create({
+    title: formatted.title,
+    body,
+    correctedBody: formatted.correctedBody,
+    correctionFailed: formatted.correctionFailed,
+    owner: userId,
+    notebook: notebook._id,
+  });
+
   res.status(201).json({ success: true, data: note, error: null });
 };
 
-export const deleteNote = async (req: Request, res: Response) => {
-  const note = await Note.findById(req.params.id);
+export const updateNote = async (req: Request, res: Response) => {
+  const id = readId(req.params.id);
+  const body = typeof req.body.body === 'string' ? req.body.body : '';
+
+  if (!id || !mongoose.isValidObjectId(id)) {
+    invalidId(res);
+    return;
+  }
+
+  const formatted = await formatNote(body);
+
+  const note = await Note.findOneAndUpdate(
+    { _id: id, owner: req.user!.userId },
+    {
+      title: formatted.title,
+      body,
+      correctedBody: formatted.correctedBody,
+      correctionFailed: formatted.correctionFailed,
+    },
+    { new: true, runValidators: true },
+  );
 
   if (!note) {
     res.status(404).json({
@@ -36,7 +108,29 @@ export const deleteNote = async (req: Request, res: Response) => {
     return;
   }
 
-  if (note.owner.toString() !== req.user?.userId) {
+  res.status(200).json({ success: true, data: note, error: null });
+};
+
+export const deleteNote = async (req: Request, res: Response) => {
+  const id = readId(req.params.id);
+
+  if (!id || !mongoose.isValidObjectId(id)) {
+    invalidId(res);
+    return;
+  }
+
+  const note = await Note.findById(id);
+
+  if (!note) {
+    res.status(404).json({
+      success: false,
+      data: null,
+      error: { message: 'No se encontró la nota' },
+    });
+    return;
+  }
+
+  if (note.owner.toString() !== req.user!.userId) {
     res.status(403).json({
       success: false,
       data: null,
