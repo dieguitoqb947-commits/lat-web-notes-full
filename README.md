@@ -28,31 +28,32 @@ El título sale de la primera línea. El idioma se elige en cada nota. Si el cor
 | Sesión | JWT y bcrypt |
 | Corrección | [LanguageTool](https://languagetool.org/) y reglas en el servidor |
 
-## Local
+## Requisitos
 
-Hace falta Node.js 20 y MongoDB (local o Atlas).
+- Node.js 20
+- MongoDB (local o Atlas)
+
+## Instalación
 
 ```bash
 npm run install:all
-cp server/.env.example server/.env
 ```
 
-En Windows: `copy server\.env.example server\.env`. Completa al menos `MONGO_URI`, `JWT_SECRET` y `CLIENT_ORIGIN`.
+## Ejecución en local
 
-| Variable | Uso |
-| --- | --- |
-| `MONGO_URI` | Dirección de MongoDB, con el nombre de la base |
-| `PORT` | Puerto de la API. Por defecto `3000` |
-| `JWT_SECRET` | Clave de los tokens |
-| `CLIENT_ORIGIN` | Dirección del front (`http://localhost:5173`) |
-| `LANGUAGETOOL_URL` | Corrector. La de ejemplo ya sirve |
+En una terminal:
 
 ```bash
 npm run dev:server
+```
+
+En otra:
+
+```bash
 npm run dev:client
 ```
 
-La pantalla queda en `http://localhost:5173` y llama a `http://localhost:3000`. Si la API está en otra dirección, usa `VITE_API_URL` en `client/.env`.
+La app queda en `http://localhost:5173`. La API, en `http://localhost:3000`.
 
 ## Publicar
 
