@@ -1,5 +1,6 @@
 import { NavLink, useNavigate } from 'react-router-dom';
 
+import Icon from '../Icon/Icon';
 import { useAuth } from '../../contexts/AuthContext';
 
 function getNavLinkClass({ isActive }: { isActive: boolean }) {
@@ -23,7 +24,6 @@ function Header() {
         <NavLink to="/" className="header__logo">
           SnapOne
         </NavLink>
-        <p className="header__subtitle">The best way to take notes</p>
         <nav className="header__nav">
           
           {isAuthenticated ? (
@@ -34,15 +34,18 @@ function Header() {
                 className="header__logout-btn"
                 onClick={handleLogout}
               >
+                <Icon name="log-out" />
                 Cerrar sesión
               </button>
             </>
           ) : (
             <>
               <NavLink to="/signin" className={getNavLinkClass}>
+                <Icon name="log-in" />
                 Iniciar sesión
               </NavLink>
               <NavLink to="/signup" className={getNavLinkClass}>
+                <Icon name="user-plus" />
                 Registrarse
               </NavLink>
             </>

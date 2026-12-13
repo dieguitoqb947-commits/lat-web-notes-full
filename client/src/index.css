@@ -1,6 +1,7 @@
 @import './components/AppLayout/AppLayout.css';
 @import './components/Header/Header.css';
 @import './components/Icon/Icon.css';
+@import './components/Hero/Hero.css';
 @import './pages/NotesPage.css';
 @import './pages/NoteBookList/noteBookList.css';
 @import './pages/NoteList/noteList.css';
@@ -17,15 +18,21 @@
 }
 
 :root {
-  --color-text-primary: #1d1d1f;
-  --color-text-secondary: #86868b;
+  --font-family: 'Outfit', system-ui, sans-serif;
+  --font-weight-body: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+  --font-weight-bold: 700;
+  --color-text-primary: #161616;
+  --color-text-secondary: #686868;
   --color-bg-primary: #ffffff;
-  --color-bg-secondary: #f5f5f7;
-  --color-border: rgb(0 0 0 / 0.1);
-  --color-accent: #f5b800;
-  --color-accent-hover: #e0a800;
-  --color-link: #9a7100;
-  --color-danger: #c0392b;
+  --color-bg-secondary: #f7f7f8;
+  --color-border: #e4e4e4;
+  --color-accent: #daaa1b;
+  --color-accent-hover: #7b600f;
+  --color-link: #967513;
+  --color-focus: #967513;
+  --color-danger: #b42318;
   --shadow: 0 0 0.5px 0 rgb(0 0 0 / 0.2), 0 1px 2px 0 rgb(0 0 0 / 0.08);
 }
 
@@ -34,13 +41,32 @@ html {
 }
 
 body {
-  font-family: system-ui, sans-serif;
-  font-weight: 400;
+  font-family: var(--font-family);
+  font-weight: var(--font-weight-body);
   color: var(--color-text-primary);
   background-color: var(--color-bg-secondary);
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+}
+
+h1,
+h2 {
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+}
+
+input,
+textarea,
+select,
+button {
+  font-family: inherit;
+}
+
+button {
+  font-weight: var(--font-weight-medium);
+  cursor: pointer;
 }
 
 a {
@@ -50,11 +76,6 @@ a {
 
 a:hover {
   text-decoration: underline;
-}
-
-button {
-  font-family: inherit;
-  cursor: pointer;
 }
 
 button:disabled {

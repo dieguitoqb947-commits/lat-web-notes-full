@@ -187,6 +187,7 @@ function NoteEditor({ note, onSave, onDelete, onRestore, onDeleteForever, onBack
       </div>
       {!note.deletedAt ? (
         <div className="editor__tags" role="group" aria-label="Etiqueta">
+          <p className="editor__tags-label">Etiqueta</p>
           {NOTE_TAGS.map((item) => (
             <button
               key={item.id}
@@ -223,18 +224,22 @@ function NoteEditor({ note, onSave, onDelete, onRestore, onDeleteForever, onBack
         {note.deletedAt ? (
           <>
             <button type="button" className="editor__save" onClick={handleRestore}>
+              <Icon name="undo" />
               Recuperar
             </button>
             <button type="button" className="editor__delete" onClick={openPermanentDialog}>
+              <Icon name="trash" />
               Eliminar para siempre
             </button>
           </>
         ) : (
           <>
             <button type="submit" className="editor__save" disabled={isSaving}>
+              <Icon name="check" />
               {isSaving ? 'Guardando...' : 'Guardar'}
             </button>
             <button type="button" className="editor__delete" onClick={openDeleteDialog}>
+              <Icon name="trash" />
               Eliminar
             </button>
           </>

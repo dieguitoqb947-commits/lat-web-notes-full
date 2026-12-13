@@ -59,7 +59,7 @@ function NoteList({
       )}
       {notes.length === 0 && <p className="note-list__empty">{emptyMessage}</p>}
       {notes.length > 0 && visible.length === 0 && (
-        <p className="note-list__empty">Ninguna nota coincide.</p>
+        <p className="note-list__empty">No encontramos notas con esa búsqueda.</p>
       )}
       <ul className="note-list__items">
         {visible.map((note) => {

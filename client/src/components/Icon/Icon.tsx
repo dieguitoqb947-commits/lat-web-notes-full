@@ -1,4 +1,14 @@
-type IconName = 'pencil' | 'trash' | 'plus' | 'arrow-left' | 'search';
+type IconName =
+  | 'pencil'
+  | 'trash'
+  | 'plus'
+  | 'arrow-left'
+  | 'search'
+  | 'log-in'
+  | 'log-out'
+  | 'user-plus'
+  | 'check'
+  | 'undo';
 
 function Icon({ name }: { name: IconName }) {
   return (
@@ -17,6 +27,34 @@ function Icon({ name }: { name: IconName }) {
         <>
           <circle cx="7" cy="7" r="3.25" />
           <path d="M9.5 9.5L13 13" />
+        </>
+      )}
+      {name === 'log-in' && (
+        <>
+          <path d="M9.5 3.5h2.2c.4 0 .8.4.8.8v7.4c0 .4-.4.8-.8.8H9.5" />
+          <path d="M2.5 8h7" />
+          <path d="M7 5.5L9.5 8 7 10.5" />
+        </>
+      )}
+      {name === 'log-out' && (
+        <>
+          <path d="M6.5 3.5H4.3c-.4 0-.8.4-.8.8v7.4c0 .4.4.8.8.8h2.2" />
+          <path d="M6.5 8H13" />
+          <path d="M10.5 5.5L13 8l-2.5 2.5" />
+        </>
+      )}
+      {name === 'user-plus' && (
+        <>
+          <circle cx="5.5" cy="5" r="2" />
+          <path d="M2 13v-.5a3 3 0 0 1 3-3h1a3 3 0 0 1 2.2 1" />
+          <path d="M12 7.5v5M9.5 10h5" />
+        </>
+      )}
+      {name === 'check' && <path d="M3 8.5l3.2 3.2L13 4.8" />}
+      {name === 'undo' && (
+        <>
+          <path d="M6 5.5H3.5V3" />
+          <path d="M3.8 5.2A5 5 0 1 1 3.5 9" />
         </>
       )}
     </svg>

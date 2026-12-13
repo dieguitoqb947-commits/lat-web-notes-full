@@ -41,7 +41,7 @@
   color: var(--color-text-primary);
   background-color: var(--color-bg-primary);
   border: 1px solid var(--color-border);
-  border-radius: 8px;
+  border-radius: 6px;
 }
 
 .editor__toggle-btn {
@@ -51,7 +51,7 @@
   color: var(--color-text-secondary);
   background: transparent;
   border: 1px solid var(--color-border);
-  border-radius: 8px;
+  border-radius: 10px;
 }
 
 .editor__toggle-btn_active {
@@ -62,7 +62,14 @@
 .editor__tags {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   gap: 8px;
+}
+
+.editor__tags-label {
+  width: 100%;
+  font-size: 0.85rem;
+  color: var(--color-text-secondary);
 }
 
 .editor__tag {
@@ -95,16 +102,18 @@
   min-height: 240px;
   padding: 8px 12px;
   font: inherit;
+  font-weight: var(--font-weight-body);
+  line-height: 1.6;
   color: inherit;
   background-color: var(--color-bg-primary);
   border: 1px solid var(--color-border);
-  border-radius: 8px;
+  border-radius: 6px;
   resize: vertical;
 }
 
 .editor__body:focus {
-  outline: 2px solid var(--color-accent);
-  outline-offset: -1px;
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
 }
 
 .editor__corrected {
@@ -129,19 +138,24 @@
 
 .editor__save,
 .editor__delete {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   padding: 8px 16px;
   font: inherit;
-  border-radius: 8px;
+  font-weight: var(--font-weight-medium);
+  border-radius: 10px;
 }
 
 .editor__save {
-  font-weight: 500;
+  font-weight: var(--font-weight-medium);
   color: var(--color-text-primary);
   background-color: var(--color-accent);
   border: none;
 }
 
 .editor__save:hover:not(:disabled) {
+  color: var(--color-bg-primary);
   background-color: var(--color-accent-hover);
 }
 
@@ -167,7 +181,7 @@
   color: var(--color-text-primary);
   background-color: var(--color-bg-primary);
   border: 1px solid var(--color-border);
-  border-radius: 8px;
+  border-radius: 16px;
 }
 
 .editor__dialog::backdrop {
@@ -191,5 +205,5 @@
   color: var(--color-text-primary);
   background: transparent;
   border: 1px solid var(--color-border);
-  border-radius: 8px;
+  border-radius: 10px;
 }

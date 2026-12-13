@@ -4,9 +4,18 @@
 
 .not-found__title {
   font-size: 3rem;
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: -0.04em;
+  line-height: 1.1;
 }
 
 .not-found__text {
   margin-bottom: 8px;
   color: var(--color-text-secondary);
+}
+
+.not-found__link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
 }
