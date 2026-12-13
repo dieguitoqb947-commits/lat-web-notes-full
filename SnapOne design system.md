@@ -1,6 +1,6 @@
 # SnapOne design system
 
-SnapOne es una app de notas con tres columnas: cuadernos, notas y la nota abierta. La interfaz es clara y quieta. El contenido de la nota ocupa el centro. El amarillo señala la acción principal. El rojo solo se usa para borrar.
+SnapOne es una app de notas. En la vista de notas no hay cabecera: la columna izquierda lleva la marca, los cuadernos y la cuenta. Al lado están la lista de notas y la nota abierta. La interfaz es clara y quieta. El amarillo señala la acción principal. El rojo solo se usa para borrar.
 
 ## Fuente
 
@@ -9,7 +9,7 @@ La fuente es **Outfit**. Si no carga, se usa `system-ui, sans-serif`.
 | Uso | Peso |
 |---|---|
 | Texto de la nota, campos y párrafos | 400 |
-| Botones, enlaces de la cabecera y estados | 500 |
+| Botones, navegación y estados | 500 |
 | Títulos de sección y de formulario | 600 |
 | Nombre SnapOne | 700 |
 
@@ -38,15 +38,15 @@ El texto sobre el botón amarillo es carbón, no blanco. El amarillo no se usa p
 - Diálogo: radio de 16 px.
 - Etiquetas Life, School y Work: píldora.
 - Borde de 1 px.
-- Sombra solo en la tarjeta del formulario.
+- Sombra en la tarjeta del formulario y en los paneles de la vista de notas.
 
 El foco es un anillo de 2 px en el color de foco, separado 2 px del control.
 
 ## Pantallas
 
-**Entrar.** El hero, con el nombre y una frase, ocupa la mitad izquierda. El formulario ocupa la mitad derecha, en una tarjeta blanca. En el celular se apilan.
+**Entrar.** El hero ocupa la mitad izquierda, sobre un beige plano. Arriba hay una pastilla, luego el título en tres líneas (Escribe, SnapOne, y ordena), una frase y tres datos separados por una línea: cuadernos, corrección y etiquetas. El formulario ocupa la mitad derecha, en una tarjeta blanca sobre fondo gris. En el celular se apilan.
 
-**Notas.** Columna de cuadernos, lista de notas del cuaderno abierto y la nota. La papelera vive al fondo de los cuadernos. Buscar filtra las notas ya cargadas. Si no hay coincidencias: «No encontramos notas con esa búsqueda.»
+**Notas.** El fondo es gris y las tres zonas son paneles blancos. La columna izquierda muestra SnapOne arriba, la lista de cuadernos, la papelera y, al fondo, el nombre, el correo y cerrar sesión. Entrar y registrarse conservan la cabecera. Buscar filtra las notas ya cargadas. Si no hay coincidencias: «No encontramos notas con esa búsqueda.»
 
 **Nota abierta.** Se escribe el original. Al guardar se conserva el borrador y se muestra la versión corregida. Las etiquetas se eligen encima del texto. Eliminar pide confirmación y mueve la nota a la papelera.
 

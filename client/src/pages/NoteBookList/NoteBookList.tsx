@@ -1,7 +1,9 @@
 import type { NoteBook } from '../../types';
 import { useState } from 'react';
 import type { FormEvent } from 'react';
+import { useNavigate } from 'react-router-dom';
 import Icon from '../../components/Icon/Icon';
+import { useAuth } from '../../contexts/AuthContext';
 
 type Props = {
   notebooks: NoteBook[];
@@ -24,9 +26,12 @@ function NoteBookList({
   trashActive,
   onOpenTrash,
 }: Props) {
+  const { currentUser, logout } = useAuth();
+  const navigate = useNavigate();
   const [name, setName] = useState('');
   const [editingId, setEditingId] = useState('');
   const [draftName, setDraftName] = useState('');
+  const initial = (currentUser?.name ?? '?').trim().charAt(0).toUpperCase() || '?';
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -44,10 +49,23 @@ function NoteBookList({
     setEditingId('');
   }
 
+  function handleLogout() {
+    logout();
+    navigate('/signin');
+  }
+
   return (
     <aside className="notebooks">
-      <h2 className="notebooks__title">Cuadernos</h2>
-      <ul className="notebooks__list">
+      <div className="notebooks__brand">
+        <span className="notebooks__mark" aria-hidden="true">
+          S
+        </span>
+        <p className="notebooks__brand-name">SnapOne</p>
+      </div>
+      <p className="notebooks__label" id="notebooks-label">
+        Cuadernos
+      </p>
+      <ul className="notebooks__list" aria-labelledby="notebooks-label">
         {notebooks.map((notebook) => {
           const isActive = !trashActive && notebook._id === selectedId;
           return (
@@ -75,7 +93,8 @@ function NoteBookList({
                     className="notebooks__item"
                     onClick={() => onSelect(notebook._id)}
                   >
-                    {notebook.name}
+                    <Icon name="notebook" />
+                    <span className="notebooks__name">{notebook.name}</span>
                   </button>
                   {isActive && (
                     <div className="notebooks__actions">
@@ -122,15 +141,28 @@ function NoteBookList({
       <button
         type="button"
         className={
-          trashActive
-            ? 'notebooks__item notebooks__trash notebooks__item_active'
-            : 'notebooks__item notebooks__trash'
+          trashActive ? 'notebooks__item notebooks__trash notebooks__item_active' : 'notebooks__item notebooks__trash'
         }
         onClick={onOpenTrash}
       >
         <Icon name="trash" />
         Papelera
       </button>
+      <div className="notebooks__account">
+        <div className="notebooks__user">
+          <span className="notebooks__avatar" aria-hidden="true">
+            {initial}
+          </span>
+          <div className="notebooks__user-text">
+            <p className="notebooks__user-name">{currentUser?.name}</p>
+            <p className="notebooks__user-email">{currentUser?.email}</p>
+          </div>
+        </div>
+        <button type="button" className="notebooks__logout" onClick={handleLogout}>
+          <Icon name="log-out" />
+          Cerrar sesión
+        </button>
+      </div>
     </aside>
   );
 }

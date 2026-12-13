@@ -6,7 +6,6 @@
   min-height: 0;
   padding: 16px;
   background-color: var(--color-bg-primary);
-  border-right: 1px solid var(--color-border);
   overflow: auto;
 }
 
@@ -107,9 +106,3 @@
   font-size: 0.9rem;
 }
 
-@media (max-width: 800px) {
-  .note-list {
-    border-right: none;
-    border-bottom: 1px solid var(--color-border);
-  }
-}

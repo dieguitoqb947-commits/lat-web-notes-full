@@ -8,7 +8,8 @@ type IconName =
   | 'log-out'
   | 'user-plus'
   | 'check'
-  | 'undo';
+  | 'undo'
+  | 'notebook';
 
 function Icon({ name }: { name: IconName }) {
   return (
@@ -55,6 +56,12 @@ function Icon({ name }: { name: IconName }) {
         <>
           <path d="M6 5.5H3.5V3" />
           <path d="M3.8 5.2A5 5 0 1 1 3.5 9" />
+        </>
+      )}
+      {name === 'notebook' && (
+        <>
+          <path d="M4 3.2h5.2A2.3 2.3 0 0 1 11.5 5.5V13H6.2A2.2 2.2 0 0 0 4 15.2V3.2z" />
+          <path d="M4 3.2v12" />
         </>
       )}
     </svg>

@@ -1,10 +1,19 @@
 .workspace {
   display: grid;
-  grid-template-columns: 360px 260px minmax(0, 1fr);
+  grid-template-columns: 260px minmax(220px, 300px) minmax(0, 1fr);
   grid-template-rows: minmax(0, 1fr);
+  gap: 12px;
+  padding: 12px;
   flex: 1;
   min-height: 0;
-  background-color: var(--color-bg-primary);
+  background-color: var(--color-bg-secondary);
+}
+
+.notebooks,
+.note-list,
+.editor {
+  border-radius: 16px;
+  box-shadow: var(--shadow);
 }
 
 .workspace__status {
@@ -38,6 +47,15 @@
 @media (max-width: 800px) {
   .workspace {
     grid-template-columns: 1fr;
+    gap: 0;
+    padding: 0;
+  }
+
+  .notebooks,
+  .note-list,
+  .editor {
+    border-radius: 0;
+    box-shadow: none;
   }
 
   .workspace_notebooks .note-list,
