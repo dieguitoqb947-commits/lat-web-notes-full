@@ -1,7 +1,7 @@
 import { createContext, useContext, useEffect, useState } from 'react';
 import type { ReactNode } from 'react';
 import type { CurrentUser } from '../types';
-import { getCurrentUser } from '../utils/api';
+import { getCurrentUser, setUnauthorizedHandler } from '../utils/api';
 
 type AuthContextValue = {
   currentUser: CurrentUser | null;
@@ -25,10 +25,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
+    setUnauthorizedHandler(() => {
+      localStorage.removeItem('auth-token');
+      setCurrentUser(null);
+      setIsAuthenticated(false);
+    });
+
     const token = localStorage.getItem('auth-token');
     if (!token) {
       setIsLoading(false);
-      return;
+      return () => setUnauthorizedHandler(() => {});
     }
     getCurrentUser()
       .then((user) => {
@@ -37,10 +43,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       })
       .catch(() => {
         localStorage.removeItem('auth-token');
+        setCurrentUser(null);
+        setIsAuthenticated(false);
       })
       .finally(() => {
         setIsLoading(false);
       });
+
+    return () => setUnauthorizedHandler(() => {});
   }, []);
 
   function login(token: string, user: CurrentUser) {

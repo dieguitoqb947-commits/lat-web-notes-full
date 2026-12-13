@@ -2,28 +2,55 @@ import type { CurrentUser, Note, NoteBook, SpellLanguage } from '../types';
 
 const API_URL = import.meta.env.VITE_API_URL ?? 'http://localhost:3000';
 
+let onUnauthorized = () => {};
+
+export function setUnauthorizedHandler(handler: () => void) {
+  onUnauthorized = handler;
+}
+
 function authHeader(): Record<string, string> {
   const token = localStorage.getItem('auth-token');
   return token ? { Authorization: `Bearer ${token}` } : {};
 }
 
 async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
-  const res = await fetch(`${API_URL}${path}`, {
-    ...options,
-    headers: {
-      'Content-Type': 'application/json',
-      ...authHeader(),
-      ...options.headers,
-    },
-  });
+  const hadToken = Boolean(localStorage.getItem('auth-token'));
+  const isAuthAttempt = path === '/auth/login' || path === '/auth/register';
 
-  const body = await res.json();
-
-  if (!res.ok) {
-    throw new Error(body.error?.message ?? 'Error en la solicitud');
+  let res: Response;
+  try {
+    res = await fetch(`${API_URL}${path}`, {
+      ...options,
+      headers: {
+        'Content-Type': 'application/json',
+        ...authHeader(),
+        ...options.headers,
+      },
+    });
+  } catch {
+    throw new Error('No se pudo conectar');
   }
 
-  return body.data;
+  let body: { data?: T; error?: { message?: string } } | null = null;
+  try {
+    body = await res.json();
+  } catch {
+    body = null;
+  }
+
+  if (res.status === 401 && hadToken && !isAuthAttempt) {
+    onUnauthorized();
+  }
+
+  if (!res.ok) {
+    throw new Error(body?.error?.message ?? 'Error en la solicitud');
+  }
+
+  if (!body || !('data' in body)) {
+    throw new Error('No se pudo conectar');
+  }
+
+  return body.data as T;
 }
 
 export function registerUser(

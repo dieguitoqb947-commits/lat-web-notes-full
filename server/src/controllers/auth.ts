@@ -4,10 +4,20 @@ import mongoose from 'mongoose';
 import jwt from 'jsonwebtoken';
 import User from '../models/user.js';
 
-export const register = async (req: Request, res: Response) => {
-  const { email, password, name } = req.body;
+function normalizeEmail(value: unknown) {
+  return typeof value === 'string' ? value.trim().toLowerCase() : '';
+}
 
-  if (!email || !password || !name) {
+function sameEmail(email: string) {
+  const escaped = email.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  return { email: { $regex: `^${escaped}$`, $options: 'i' } };
+}
+
+export const register = async (req: Request, res: Response) => {
+  const email = normalizeEmail(req.body.email);
+  const { password, name } = req.body;
+
+  if (!email || !password || !name || (typeof name === 'string' && !name.trim())) {
     res.status(400).json({
       success: false,
       data: null,
@@ -16,7 +26,7 @@ export const register = async (req: Request, res: Response) => {
     return;
   }
 
-  if(typeof email !== "string" || typeof password !== "string" ){
+  if (typeof password !== 'string') {
     res.status(400).json({
       success: false,
       data: null,
@@ -35,9 +45,22 @@ export const register = async (req: Request, res: Response) => {
   }
 
   const hashedPassword = await bcrypt.hash(password, 10);
+  const taken = await User.findOne(sameEmail(email));
+  if (taken) {
+    res.status(409).json({
+      success: false,
+      data: null,
+      error: { message: 'Ese email ya está en uso' },
+    });
+    return;
+  }
 
   try {
-    const user = await User.create({ email, password: hashedPassword, name });
+    const user = await User.create({
+      email,
+      password: hashedPassword,
+      name: typeof name === 'string' ? name.trim() : name,
+    });
     res.status(201).json({
       success: true,
       data: { userId: user._id, email: user.email, name: user.name },
@@ -57,7 +80,8 @@ export const register = async (req: Request, res: Response) => {
 };
 
 export const login = async (req: Request, res: Response) => {
-  const { email, password } = req.body;
+  const email = normalizeEmail(req.body.email);
+  const { password } = req.body;
 
   if (!email || !password) {
     res.status(400).json({
@@ -68,7 +92,7 @@ export const login = async (req: Request, res: Response) => {
     return;
   }
 
-  const user = await User.findOne({ email });
+  const user = await User.findOne(sameEmail(email));
   if (!user) {
     res.status(401).json({
       success: false,
